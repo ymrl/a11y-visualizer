@@ -20,6 +20,10 @@ import { getPositionBaseElement } from "./getPositionBaseElement";
 import { getScrollBaseElement } from "./getScrollBaseElement";
 import { Selectors } from "./Selectors";
 
+// 拡張機能自身がページに挿入する要素（チップの表示用と、ライブリージョンやキー入力の表示用）
+const EXTENSION_ROOT_SELECTOR =
+  "[data-a11y-visualizer-extension], [data-a11y-visualizer-extension-parent]";
+
 const getSelector = (settings: Partial<CategorySettings>) => {
   const s = Object.keys(settings).reduce((acc, key) => {
     if (
@@ -84,6 +88,7 @@ export const collectElements = (
       selector ? [...shadowRoot.querySelectorAll(selector)] : [],
     ),
   ]
+    .filter((el) => !el.closest(EXTENSION_ROOT_SELECTOR))
     .filter((el) => !isHidden(el))
     .filter((el) => !excludes.some((exclude) => exclude.contains(el)))
     .filter((el) => {

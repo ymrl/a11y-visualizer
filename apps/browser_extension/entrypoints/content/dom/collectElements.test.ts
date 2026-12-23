@@ -89,6 +89,25 @@ describe("collectElements()", () => {
     expect(result).toHaveLength(1);
   });
 
+  test.each([
+    "data-a11y-visualizer-extension",
+    "data-a11y-visualizer-extension-parent",
+  ])("拡張機能自身が挿入した要素(%s)は収集しない", (attribute) => {
+    document.body.innerHTML = `
+      <section id="page" aria-label="page section">content</section>
+      <div ${attribute}>
+        <section aria-label="Accessibility Visualizer Announcements" aria-hidden="true">
+          <div></div>
+        </section>
+      </div>
+    `;
+    const result = collectElements(document.body, [], {
+      section: true,
+      waiAria: true,
+    });
+    expect(result.map(({ element }) => element.id)).toEqual(["page"]);
+  });
+
   describe("viewport options", () => {
     test("viewportScrollX, viewportScrollY, viewportWidth, viewportHeight が指定された場合、window のプロパティの代わりに使用される", () => {
       document.body.innerHTML = `

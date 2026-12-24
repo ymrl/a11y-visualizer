@@ -21,3 +21,16 @@ overrides:
 
   # wxt → web-ext-run → node-notifier 経由。v3/v5/v6 の buf 境界チェック漏れ
   uuid: ^11.1.1
+
+  # @tailwindcss/typography が 6.0.10 に固定しているため引き上げる。CPU 枯渇
+  "@tailwindcss/typography>postcss-selector-parser": ^6.1.6
+
+  # wxt 経由。minimatch の修正版は 11 系のみ、esbuild の修正版は 0.28 系のみ
+  "wxt>minimatch": ^11.0.8
+  "wxt>esbuild": ^0.28.1
+
+  # wxt → linkedom、astro → svgo 経由の css-what / domutils の脆弱性対応。
+  # 修正版に依存するバージョンまで、依存元ごと引き上げる
+  "linkedom>htmlparser2": ^12.0.0
+  "svgo>css-select": ^7.0.0
+  "svgo>css-what": ^8.1.0

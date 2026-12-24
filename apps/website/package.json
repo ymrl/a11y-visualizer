@@ -24,7 +24,7 @@
     "astro": "^7.4.7",
     "tailwindcss": "^4.3.0",
     "vite": "^6.4.6",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

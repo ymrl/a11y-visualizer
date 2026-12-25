@@ -1,6 +1,6 @@
 /// <reference types="vitest" />
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 // Vitest config for running in Node + jsdom (no Playwright/browser server)
 export default defineConfig({
@@ -12,13 +12,19 @@ export default defineConfig({
     environment: "jsdom",
     pool: "threads",
     setupFiles: ["./vitest.setup.jsdom.ts"],
-    exclude: [
-      // Browser-dependent tests that require real layout/interaction
-      "src/rules/target-size/**/*.test.ts",
-      "src/dom/isFocusable.test.ts",
+    // Search from the monorepo root so that workspace packages are tested from
+    // their real paths, not through symlinks in node_modules
+    dir: "../..",
+    include: [
+      "apps/browser_extension/{src,entrypoints}/**/*.test.{ts,tsx}",
+      "packages/*/src/**/*.test.{ts,tsx}",
     ],
-    // Keep default include (/**/*.{test,spec}.?(c|m)[jt]s?(x))
-    // You can limit to specific directories if needed.
+    exclude: [
+      // Setting `exclude` replaces the defaults (e.g. node_modules), so keep them
+      ...configDefaults.exclude,
+      // Browser-dependent tests that require real layout
+      "packages/rules/src/target-size/**",
+    ],
     browser: {
       enabled: false,
     },

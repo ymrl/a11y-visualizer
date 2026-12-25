@@ -43,9 +43,9 @@
 
 ### Testing in Codex (Playwright vs jsdom)
 - Default in Codex: use `pnpm test:jsdom`.
-  - Runs Vitest with jsdom using `apps/browser_extension/vite.test.jsdom.config.ts`.
+  - Runs Vitest with jsdom using `apps/browser_extension/vite.test.jsdom.config.ts`, which covers the extension and `packages/*`.
   - No real browsers, no local server, fast and sandbox-friendly.
-  - Some browser-only suites are excluded (e.g., target size, focusability) to keep runs deterministic.
+  - Some browser-only tests are excluded or skipped (e.g., target size) to keep runs deterministic.
 - Use `pnpm test` only when you must validate real browser behavior.
   - Uses Playwright via `apps/browser_extension/vite.test.config.ts` (Chromium + Firefox, headless).
   - Prerequisites in Codex: run `pnpm install-playwright` once to download browsers; request elevated/approved run because Vitest opens a local server port.

@@ -55,7 +55,12 @@ try {
         return this.getAttribute("contenteditable") ?? "inherit";
       },
       set(this: HTMLElement, v: string) {
-        this.setAttribute("contenteditable", String(v));
+        // Per the HTML spec, setting "inherit" removes the attribute
+        if (String(v).toLowerCase() === "inherit") {
+          this.removeAttribute("contenteditable");
+        } else {
+          this.setAttribute("contenteditable", String(v));
+        }
       },
       configurable: true,
     });

@@ -55,7 +55,7 @@
   - `pnpm test` — full browser run; use when asserting layout/interaction specifics.
 
 ### CI (GitHub Actions)
-- Pull Request checks run `pnpm test` and `pnpm lint` (see `.github/workflows/pr_lint.yml`).
+- Pull Request checks run `pnpm test`, `pnpm test:jsdom` and `pnpm lint` (see `.github/workflows/pr_lint.yml`).
 - To reproduce CI locally or in Codex, run `pnpm test` with Playwright browsers installed:
   - `pnpm install` then `pnpm install-playwright`.
   - In Codex, approval/elevated run may be required due to local server binding.

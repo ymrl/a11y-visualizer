@@ -5,6 +5,10 @@ import { isA11yVisualizerMessage } from "../../content/shared/protocol";
 // The browser test environment doesn't allow setting `source` in MessageEvent constructor
 // with arbitrary objects, so we test the filtering logic via an iframe approach.
 
+// jsdom leaves event.source as null for window.postMessage(), so messages from
+// the own window can only be identified in real browsers
+const isJsdom = navigator.userAgent.includes("jsdom");
+
 describe("useMessageRelay logic", () => {
   const originalParent = Object.getOwnPropertyDescriptor(window, "parent");
   let listener: ((event: MessageEvent) => void) | undefined;
@@ -123,34 +127,37 @@ describe("useMessageRelay logic", () => {
     expect(listener).toBeUndefined();
   });
 
-  test("does not relay messages from own window (via iframe)", async () => {
-    const mockPostMessage = vi.fn();
-    const mockParent = { postMessage: mockPostMessage } as unknown as Window;
+  test.skipIf(isJsdom)(
+    "does not relay messages from own window (via iframe)",
+    async () => {
+      const mockPostMessage = vi.fn();
+      const mockParent = { postMessage: mockPostMessage } as unknown as Window;
 
-    setupRelay("postMessage", mockParent);
+      setupRelay("postMessage", mockParent);
 
-    // Dispatch with source = window (simulating own window sending)
-    // In real browser, source is set by the runtime; here we verify
-    // that when source IS window, the message is not relayed.
-    // We use postMessage to self which sets source to window.
-    const received = new Promise<void>((resolve) => {
-      const handler = () => {
-        window.removeEventListener("message", handler);
-        resolve();
-      };
-      // Add a second listener to know when the event was processed
-      window.addEventListener("message", handler);
-    });
+      // Dispatch with source = window (simulating own window sending)
+      // In real browser, source is set by the runtime; here we verify
+      // that when source IS window, the message is not relayed.
+      // We use postMessage to self which sets source to window.
+      const received = new Promise<void>((resolve) => {
+        const handler = () => {
+          window.removeEventListener("message", handler);
+          resolve();
+        };
+        // Add a second listener to know when the event was processed
+        window.addEventListener("message", handler);
+      });
 
-    window.postMessage(
-      {
-        type: "a11y-visualizer:keystroke",
-        data: { id: 99, keys: "Enter", timestamp: 999 },
-      },
-      "*",
-    );
+      window.postMessage(
+        {
+          type: "a11y-visualizer:keystroke",
+          data: { id: 99, keys: "Enter", timestamp: 999 },
+        },
+        "*",
+      );
 
-    await received;
-    expect(mockPostMessage).not.toHaveBeenCalled();
-  });
+      await received;
+      expect(mockPostMessage).not.toHaveBeenCalled();
+    },
+  );
 });
